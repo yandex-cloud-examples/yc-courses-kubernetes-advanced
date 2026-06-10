@@ -1,0 +1,126 @@
+# Default values for servicemonitor chart
+# This chart creates Prometheus ServiceMonitor resources
+
+# Override the name of the chart
+nameOverride: ""
+# Override the full name of the chart
+fullnameOverride: ""
+
+# List of ServiceMonitor resources to create
+serviceMonitors:
+  # Example ServiceMonitor configuration
+  - enabled: false
+    # Name of the ServiceMonitor (defaults to chart fullname if not specified)
+    name: ""
+    # Namespace where ServiceMonitor will be created (defaults to release namespace)
+    namespace: ""
+    # Additional labels for the ServiceMonitor
+    labels: {}
+    # Additional annotations for the ServiceMonitor
+    annotations: {}
+    
+    # Job label to use for the ServiceMonitor
+    # jobLabel: ""
+    
+    # Labels to transfer from the Kubernetes Service onto the target
+    # targetLabels: []
+    
+    # Labels to transfer from the Kubernetes Pod onto the target
+    # podTargetLabels: []
+    
+    # Selector to match services
+    selector:
+      # Match labels
+      matchLabels: {}
+        # app.kubernetes.io/name: my-app
+        # app.kubernetes.io/instance: my-release
+      # Match expressions (alternative to matchLabels)
+      # matchExpressions:
+      #   - key: app.kubernetes.io/name
+      #     operator: In
+      #     values:
+      #       - my-app
+    
+    # Namespace selector (if not specified, defaults to the ServiceMonitor namespace)
+    namespaceSelector:
+      # List of namespace names to match
+      matchNames: []
+      # Match labels on namespaces
+      # matchLabels: {}
+      # Match any namespace
+      # any: false
+    
+    # Endpoints to scrape
+    endpoints:
+      - # Port name or number from the service
+        port: http
+        # Alternative: targetPort (for direct pod scraping)
+        # targetPort: 9090
+        # Metrics path (default: /metrics)
+        path: /metrics
+        # Scheme: http or https
+        # scheme: http
+        # Scrape interval (default: 30s)
+        # interval: 30s
+        # Scrape timeout (default: 10s)
+        # scrapeTimeout: 10s
+        # Honor labels from the target
+        # honorLabels: false
+        # Honor timestamps from the target
+        # honorTimestamps: true
+        # Metric relabeling configurations
+        # metricRelabelings: []
+        # Relabeling configurations
+        # relabelings: []
+        # TLS configuration
+        # tlsConfig:
+        #   insecureSkipVerify: false
+        #   caFile: /etc/prometheus/secrets/ca/ca.crt
+        #   certFile: /etc/prometheus/secrets/cert/cert.crt
+        #   keyFile: /etc/prometheus/secrets/cert/cert.key
+        #   serverName: ""
+        # Bearer token file
+        # bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+        # Bearer token secret
+        # bearerTokenSecret:
+        #   name: secret-name
+        #   key: token
+        # Basic auth
+        # basicAuth:
+        #   username:
+        #     name: secret-name
+        #     key: username
+        #   password:
+        #     name: secret-name
+        #     key: password
+        # OAuth2
+        # oauth2:
+        #   clientId:
+        #     name: secret-name
+        #     key: client-id
+        #   clientSecret:
+        #     name: secret-name
+        #     key: client-secret
+        #   tokenUrl: https://oauth.example.com/token
+        #   scopes: []
+        # Authorization
+        # authorization:
+        #   type: Bearer
+        #   credentials:
+        #     name: secret-name
+        #     key: token
+        # Proxy URL
+        # proxyUrl: http://proxy.example.com:8080
+        # Follow redirects
+        # followRedirects: true
+        # Enable HTTP/2
+        # enableHttp2: false
+        # Additional query parameters
+        # params:
+        #   format: ["prometheus"]
+    
+    # Sample limit per scrape
+    # sampleLimit: 0
+    
+    # Target limit per scrape
+    # targetLimit: 0

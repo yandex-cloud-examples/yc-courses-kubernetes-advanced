@@ -1,0 +1,76 @@
+# Default values for k6
+image:
+  repository: ghcr.io/grafana/k6
+  tag: 1.5.0
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+podAnnotations: {}
+
+podSecurityContext: {}
+  # fsGroup: 2000
+
+securityContext: {}
+  # capabilities:
+  #   drop:
+  #   - ALL
+  # readOnlyRootFilesystem: true
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+resources: {}
+  # limits:
+  #   cpu: 100m
+  #   memory: 128Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Restart policy for the pod
+restartPolicy: Always
+
+# k6 specific configuration
+k6:
+  # Command to run k6 (default: k6 run /scripts/test.js)
+  # Can be overridden to run different k6 commands
+  command:
+    - sleep
+    - infinity
+
+  # ConfigMap configuration
+  # If configMap.create is true, a ConfigMap will be created from configMap.content
+  # If configMap.name is specified, an existing ConfigMap will be used
+  configMap:
+    # Create a new ConfigMap from content
+    create: false
+    # Name of the ConfigMap (used when create=true or when referencing existing ConfigMap)
+    name: ""
+    # Content of the k6 test script (used when create=true)
+    content: |
+      import http from 'k6/http';
+      import { check } from 'k6';
+
+      export const options = {
+        vus: 10,
+        duration: '30s',
+      };
+
+      export default function () {
+        const res = http.get('http://test.k6.io');
+        check(res, {
+          'status is 200': (r) => r.status === 200,
+        });
+      }
+    # Key in ConfigMap that contains the k6 script (default: test.js)
+    key: test.js
+    # Mount path for the script (default: /scripts)
+    mountPath: /scripts

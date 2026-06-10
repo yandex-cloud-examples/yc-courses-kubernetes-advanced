@@ -1,0 +1,11 @@
+# Базовые значения для установки Gatekeeper (урок 15).
+# Чарт: ../../helm-charts/gatekeeper (команды в README — из каталога lessons/15-kyverno)
+#
+# Пример:
+#   helm install gatekeeper ../../helm-charts/gatekeeper \
+#     --namespace gatekeeper-system \
+#     --create-namespace \
+#     -f k8s/helm/gatekeeper/values.yaml
+
+# Учебный кластер: одна реплика контроллеров (по умолчанию в чарте — 3).
+replicas: 1

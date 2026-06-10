@@ -1,0 +1,59 @@
+# Раздел 3.6 — shop-reports + допустимый PVC (ReadWriteOnce, yc-network-ssd)
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: shop-data-pvc
+  namespace: demo
+  labels:
+    app: shop-reports
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: yc-network-ssd
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-reports
+  namespace: demo
+  labels:
+    app: shop-reports
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shop-reports
+  template:
+    metadata:
+      labels:
+        app: shop-reports
+    spec:
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:6.9.3
+          ports:
+            - name: http
+              containerPort: 9898
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 1
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 1
+            periodSeconds: 10
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: shop-data-pvc

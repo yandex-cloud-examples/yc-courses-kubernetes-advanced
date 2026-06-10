@@ -1,0 +1,88 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: k6-scripts
+  namespace: demo
+data:
+  test.js: |
+    import http from 'k6/http';
+    import { check, sleep } from 'k6';
+
+    // Определяем константы из переменных окружения или ставим значения по умолчанию
+    const TARGET_HOST = __ENV.HOST || 'http://podinfo';
+    const TARGET_RPS = __ENV.RPS ? parseInt(__ENV.RPS) : 10;
+    const DURATION = __ENV.DURATION || '5m';
+
+    export const options = {
+      scenarios: {
+        my_rps_scenario: {
+          executor: 'constant-arrival-rate',
+          // Сколько запросов нужно делать за промежуток времени
+          rate: TARGET_RPS,
+          // Промежуток времени (в данном случае — в секунду)
+          timeUnit: '1s',
+          // Общая длительность теста
+          duration: DURATION,
+          // Сколько виртуальных пользователей подготовить заранее
+          preAllocatedVUs: 20,
+          // Максимальный лимит пользователей, если сервис начнет тормозить
+          maxVUs: 100,
+        },
+      },
+    };
+
+    export default function () {
+    const params = {
+        timeout: 1000,
+    };
+    const res = http.get(TARGET_HOST);
+
+    // Логирование в зависимости от статуса ответа
+    if (res.status === 200) {
+      console.log('OK');
+    } else {
+      console.error(`ERROR: Status ${res.status}`);
+    }
+
+    check(res, {
+      'status is 200': (r) => r.status === 200,
+    });
+
+    sleep(0.1);
+
+    }
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: k6-load-test-ha
+  namespace: demo
+spec:
+  template:
+    spec:
+      containers:
+      - name: k6
+        image: loadimpact/k6
+        command: ["k6", "run", "--quiet", "/scripts/test.js"]
+        env:
+        - name: HOST
+          value: "http://podinfo.demo.svc.cluster.local.:9898"
+        - name: RPS
+          value: "100"
+        - name: DURATION
+          value: "10m"
+        resources:
+          limits:
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        volumeMounts:
+        - name: scripts
+          mountPath: /scripts
+      restartPolicy: Never
+      volumes:
+      - name: scripts
+        configMap:
+          name: k6-scripts # Предполагается, что скрипт лежит в ConfigMap
+  backoffLimit: 0

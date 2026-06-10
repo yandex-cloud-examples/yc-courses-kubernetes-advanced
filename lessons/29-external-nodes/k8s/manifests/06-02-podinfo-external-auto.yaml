@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: podinfo-external-auto
+  namespace: demo
+  labels:
+    app: podinfo-external-auto
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: podinfo-external-auto
+  template:
+    metadata:
+      labels:
+        app: podinfo-external-auto
+    spec:
+      nodeSelector:
+        node-type: external
+        install-method: auto
+      tolerations:
+        - key: external
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+        - key: install-method
+          operator: Equal
+          value: auto
+          effect: NoSchedule
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:6.9.3
+          ports:
+            - name: http
+              containerPort: 9898
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 1
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 1
+            periodSeconds: 10

@@ -1,0 +1,58 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.config.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+data:
+  Corefile: |
+    {{ .Values.config.dnsDomain }}:{{ .Values.config.port }} {
+        log
+        errors
+        cache {
+                success 9984 30
+                denial 9984 5
+        }
+        reload
+        loop
+        {{ if eq .Values.config.cilium false }}bind  {{ .Values.config.localDnsIp }}  {{ .Values.config.clusterIp }}{{ else }}bind 0.0.0.0{{ end }}
+        forward .  {{ .Values.config.clusterDns }} {
+                prefer_udp
+        }
+        prometheus :{{ .Values.config.prometheusPort }}
+        {{ if eq .Values.config.cilium false }}health  {{ .Values.config.localDnsIp }}:8080{{ else }}health{{ end }}
+        }
+    in-addr.arpa:{{ .Values.config.port }} {
+        errors
+        cache 30
+        reload
+        loop
+        {{ if eq .Values.config.cilium false }}bind  {{ .Values.config.localDnsIp }}  {{ .Values.config.clusterIp }}{{ else }}bind 0.0.0.0{{ end }}
+        forward .  {{ .Values.config.clusterDns }} {
+                prefer_udp
+        }
+        prometheus :{{ .Values.config.prometheusPort }}
+        }
+    ip6.arpa:{{ .Values.config.port }} {
+        errors
+        cache 30
+        reload
+        loop
+        {{ if eq .Values.config.cilium false }}bind  {{ .Values.config.localDnsIp }}  {{ .Values.config.clusterIp }}{{ else }}bind 0.0.0.0{{ end }}
+        forward .  {{ .Values.config.clusterDns }} {
+                prefer_udp
+        }
+        prometheus :{{ .Values.config.prometheusPort }}
+        }
+    .:{{ .Values.config.port }} {
+        errors
+        cache 30
+        reload
+        loop
+        {{ if eq .Values.config.cilium false }}bind  {{ .Values.config.localDnsIp }}  {{ .Values.config.clusterIp }}{{ else }}bind 0.0.0.0{{ end }}
+        forward .  {{ .Values.config.upstreamServers }} {
+                prefer_udp
+        }
+        prometheus :{{ .Values.config.prometheusPort }}
+        }

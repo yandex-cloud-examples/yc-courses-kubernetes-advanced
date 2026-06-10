@@ -1,0 +1,17 @@
+{{- if .Values.ycCertificate.enabled }}
+{{- if not .Values.ycCertificate.name }}
+{{- fail "ycCertificate.name is required when ycCertificate.enabled is true" }}
+{{- end }}
+{{- if not .Values.ycCertificate.certificateID }}
+{{- fail "ycCertificate.certificateID is required when ycCertificate.enabled is true" }}
+{{- end }}
+apiVersion: gwin.yandex.cloud/v1
+kind: YCCertificate
+metadata:
+  name: {{ .Values.ycCertificate.name | quote }}
+  namespace: {{ (.Values.namespace | default .Release.Namespace) | quote }}
+spec:
+  certificateRef:
+    certificateID: {{ .Values.ycCertificate.certificateID | quote }}
+{{- end }}
+

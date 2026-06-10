@@ -1,0 +1,10 @@
+# Перед apply подставьте IP semi-ВМ:
+#   terraform output -raw external_node_semi_internal_ip
+apiVersion: mks.yandex.cloud/v1alpha1
+kind: NodeGroup
+metadata:
+  name: lesson-29-external-semi
+  namespace: yandex-system
+spec:
+  ips:
+  - REPLACE_WITH_SEMI_IP

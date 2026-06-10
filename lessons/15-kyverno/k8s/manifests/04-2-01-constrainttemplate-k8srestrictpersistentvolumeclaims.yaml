@@ -1,0 +1,50 @@
+# Раздел 4.2 — ConstraintTemplate: логика ограничений PVC (Rego).
+# Allow-list для явно заданного storageClassName; пустое поле допускается (StorageClass по умолчанию).
+# Запрет ReadWriteMany в accessModes. Список классов — как в ValidatingPolicy Kyverno (урок, раздел 3).
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8srestrictpersistentvolumeclaims
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sRestrictPersistentVolumeClaims
+      validation:
+        openAPIV3Schema:
+          type: object
+          properties:
+            allowedStorageClasses:
+              type: array
+              items:
+                type: string
+            msgInvalidStorageClass:
+              type: string
+            msgReadWriteMany:
+              type: string
+          required:
+            - allowedStorageClasses
+            - msgInvalidStorageClass
+            - msgReadWriteMany
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8srestrictpersistentvolumeclaims
+
+        class_allowed(sc) {
+          sc == input.parameters.allowedStorageClasses[_]
+        }
+
+        violation[{"msg": msg}] {
+          sc := object.get(input.review.object.spec, "storageClassName", "")
+          sc != ""
+          not class_allowed(sc)
+          msg := input.parameters.msgInvalidStorageClass
+        }
+
+        violation[{"msg": msg}] {
+          modes := object.get(input.review.object.spec, "accessModes", [])
+          mode := modes[_]
+          mode == "ReadWriteMany"
+          msg := input.parameters.msgReadWriteMany
+        }

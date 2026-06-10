@@ -1,0 +1,39 @@
+flowchart TB
+  subgraph vpc ["VPC — общая сеть кластера и external nodes"]
+    subgraph managedSubnet ["Подсеть managed NG (k8s-29-nodes-*)"]
+      managedNode["Managed-узел ×1<br/>nat=false, internal IP"]
+    end
+
+    master["Control plane / master<br/>internal endpoint :443"]
+
+    subgraph externalSubnet ["Подсеть external nodes (10.29.128.0/24)"]
+      semiVM["k8s-29-external-node-semi<br/>semi · компонент maintainer вручную<br/>без public IP"]
+      autoVM["k8s-29-external-node-auto<br/>auto · provisionBySsh<br/>disable_root: false"]
+    end
+
+    gateway["Shared egress gateway<br/>0.0.0.0/0 через route table"]
+  end
+
+  toolbox["yc-toolbox<br/>SSH, kubectl"]
+  internet["Internet"]
+
+  toolbox -->|"SSH"| semiVM
+  toolbox -->|"SSH"| autoVM
+  toolbox -->|"kubectl → External NodeGroup"| master
+
+  managedNode -->|"kubelet / API :443"| master
+  semiVM -->|"kubelet / API :443"| master
+  autoVM -->|"kubelet / API :443"| master
+  master -->|"provisionBySsh :22"| autoVM
+  master -->|"kubelet :10250"| managedNode
+  master -->|"kubelet :10250"| semiVM
+  master -->|"kubelet :10250"| autoVM
+  semiVM <-->|"Pod-to-Pod / Service (Cilium tunnel dataplane)"| managedNode
+  autoVM <-->|"Pod-to-Pod / Service (Cilium tunnel dataplane)"| managedNode
+
+  managedNode -->|"pull образов"| internet
+  semiVM -->|"компонент maintainer, pull образов"| internet
+  autoVM -->|"pull образов"| internet
+  gateway --> internet
+  managedSubnet --> gateway
+  externalSubnet --> gateway

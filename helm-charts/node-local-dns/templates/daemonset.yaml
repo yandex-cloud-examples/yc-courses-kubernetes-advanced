@@ -1,0 +1,90 @@
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: {{ .Values.config.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    k8s-app: node-local-dns
+spec:
+  updateStrategy:
+    rollingUpdate:
+      maxUnavailable: 10%
+  selector:
+    matchLabels:
+      k8s-app: node-local-dns
+  template:
+    metadata:
+      labels:
+        k8s-app: node-local-dns
+      annotations:
+        prometheus.io/port: "{{ .Values.config.prometheusPort }}"
+        prometheus.io/scrape: "true"
+    spec:
+      priorityClassName: system-node-critical
+      serviceAccountName: node-local-dns
+      {{ if eq .Values.config.cilium false }}hostNetwork: true{{ end }}
+      dnsPolicy: Default  # Don't use cluster DNS.
+      tolerations:
+        - key: "CriticalAddonsOnly"
+          operator: "Exists"
+        - effect: "NoExecute"
+          operator: "Exists"
+        - effect: "NoSchedule"
+          operator: "Exists"
+      containers:
+        - name: node-cache
+          image: {{.Values.image.repository }}:{{.Values.image.tag}}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          resources:
+            requests:
+              cpu: {{ .Values.resources.requests.cpu }}
+              memory: {{ .Values.resources.requests.memory }}
+          {{ if eq .Values.config.cilium false }}args: [ "-localip", "{{ .Values.config.localDnsIp }},{{ .Values.config.clusterIp }}", "-conf", "/etc/Corefile", "-upstreamsvc", "{{ .Values.config.name }}-upstream" ]{{ else }}args: [ "-localip", "{{ .Values.config.localDnsIp }},{{ .Values.config.clusterIp }}", "-conf", "/etc/Corefile", "-upstreamsvc", "{{ .Values.config.name }}-upstream", "-skipteardown=true", "-setupinterface=false", "-setupiptables=false" ]{{ end }}
+          securityContext:
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - NET_ADMIN
+                - NET_BIND_SERVICE
+          ports:
+            - containerPort: {{ .Values.config.port }}
+              name: dns
+              protocol: UDP
+            - containerPort: {{ .Values.config.port }}
+              name: dns-tcp
+              protocol: TCP
+            - containerPort: {{ .Values.config.prometheusPort }}
+              name: metrics
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              {{ if eq .Values.config.cilium false }}host: {{ .Values.config.localDnsIp }}{{ end }}
+              path: /health
+              port: 8080
+            initialDelaySeconds: 60
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: /run/xtables.lock
+              name: xtables-lock
+              readOnly: false
+            - name: config-volume
+              mountPath: /etc/coredns
+            - name: kube-dns-config
+              mountPath: /etc/kube-dns
+      volumes:
+        - name: xtables-lock
+          hostPath:
+            path: /run/xtables.lock
+            type: FileOrCreate
+        - name: kube-dns-config
+          configMap:
+            name: kube-dns
+            optional: true
+        - name: config-volume
+          configMap:
+            name: node-local-dns
+            items:
+              - key: Corefile
+                path: Corefile.base

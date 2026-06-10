@@ -1,0 +1,143 @@
+{{- range .Values.serviceMonitors }}
+{{- if .enabled }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "servicemonitor.instanceName" (dict "name" .name "Values" $.Values "Release" $.Release "Chart" $.Chart) }}
+  namespace: {{ include "servicemonitor.namespace" (dict "namespace" .namespace "Release" $.Release) }}
+  labels:
+    {{- include "servicemonitor.labels" $ | nindent 4 }}
+    {{- with .labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with .annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if .jobLabel }}
+  jobLabel: {{ .jobLabel }}
+  {{- end }}
+  {{- if .podTargetLabels }}
+  podTargetLabels:
+    {{- range .podTargetLabels }}
+    - {{ . }}
+    {{- end }}
+  {{- end }}
+  {{- if .targetLabels }}
+  targetLabels:
+    {{- range .targetLabels }}
+    - {{ . }}
+    {{- end }}
+  {{- end }}
+  {{- if .selector }}
+  selector:
+    {{- if .selector.matchLabels }}
+    matchLabels:
+      {{- toYaml .selector.matchLabels | nindent 6 }}
+    {{- end }}
+    {{- if .selector.matchExpressions }}
+    matchExpressions:
+      {{- toYaml .selector.matchExpressions | nindent 6 }}
+    {{- end }}
+  {{- end }}
+  {{- if .namespaceSelector }}
+  namespaceSelector:
+    {{- if .namespaceSelector.matchNames }}
+    matchNames:
+      {{- range .namespaceSelector.matchNames }}
+      - {{ . }}
+      {{- end }}
+    {{- end }}
+    {{- if .namespaceSelector.matchLabels }}
+    matchLabels:
+      {{- toYaml .namespaceSelector.matchLabels | nindent 6 }}
+    {{- end }}
+    {{- if hasKey .namespaceSelector "any" }}
+    any: {{ .namespaceSelector.any }}
+    {{- end }}
+  {{- else }}
+  namespaceSelector:
+    matchNames:
+      - {{ include "servicemonitor.namespace" (dict "namespace" .namespace "Release" $.Release) }}
+  {{- end }}
+  endpoints:
+    {{- range .endpoints }}
+    - {{- if .port }}
+      port: {{ .port }}
+      {{- end }}
+      {{- if .targetPort }}
+      targetPort: {{ .targetPort }}
+      {{- end }}
+      {{- if .path }}
+      path: {{ .path }}
+      {{- end }}
+      {{- if .scheme }}
+      scheme: {{ .scheme }}
+      {{- end }}
+      {{- if .interval }}
+      interval: {{ .interval }}
+      {{- end }}
+      {{- if .scrapeTimeout }}
+      scrapeTimeout: {{ .scrapeTimeout }}
+      {{- end }}
+      {{- if .honorLabels }}
+      honorLabels: {{ .honorLabels }}
+      {{- end }}
+      {{- if .honorTimestamps }}
+      honorTimestamps: {{ .honorTimestamps }}
+      {{- end }}
+      {{- if .metricRelabelings }}
+      metricRelabelings:
+        {{- toYaml .metricRelabelings | nindent 8 }}
+      {{- end }}
+      {{- if .relabelings }}
+      relabelings:
+        {{- toYaml .relabelings | nindent 8 }}
+      {{- end }}
+      {{- if .tlsConfig }}
+      tlsConfig:
+        {{- toYaml .tlsConfig | nindent 8 }}
+      {{- end }}
+      {{- if .bearerTokenFile }}
+      bearerTokenFile: {{ .bearerTokenFile }}
+      {{- end }}
+      {{- if .bearerTokenSecret }}
+      bearerTokenSecret:
+        {{- toYaml .bearerTokenSecret | nindent 8 }}
+      {{- end }}
+      {{- if .basicAuth }}
+      basicAuth:
+        {{- toYaml .basicAuth | nindent 8 }}
+      {{- end }}
+      {{- if .oauth2 }}
+      oauth2:
+        {{- toYaml .oauth2 | nindent 8 }}
+      {{- end }}
+      {{- if .authorization }}
+      authorization:
+        {{- toYaml .authorization | nindent 8 }}
+      {{- end }}
+      {{- if .proxyUrl }}
+      proxyUrl: {{ .proxyUrl }}
+      {{- end }}
+      {{- if .followRedirects }}
+      followRedirects: {{ .followRedirects }}
+      {{- end }}
+      {{- if .enableHttp2 }}
+      enableHttp2: {{ .enableHttp2 }}
+      {{- end }}
+      {{- if .params }}
+      params:
+        {{- toYaml .params | nindent 8 }}
+      {{- end }}
+    {{- end }}
+  {{- if .sampleLimit }}
+  sampleLimit: {{ .sampleLimit }}
+  {{- end }}
+  {{- if .targetLimit }}
+  targetLimit: {{ .targetLimit }}
+  {{- end }}
+{{- end }}
+{{- end }}

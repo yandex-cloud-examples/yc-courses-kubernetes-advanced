@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.config.name }}-upstream
+  namespace: {{ .Release.Namespace }}
+  labels:
+    k8s-app: kube-dns
+    kubernetes.io/name: "KubeDNSUpstream"
+spec:
+  ports:
+    - name: dns
+      port: {{ .Values.config.port }}
+      protocol: UDP
+      targetPort: {{ .Values.config.port }}
+    - name: dns-tcp
+      port: {{ .Values.config.port }}
+      protocol: TCP
+      targetPort: {{ .Values.config.port }}
+  selector:
+    k8s-app: kube-dns

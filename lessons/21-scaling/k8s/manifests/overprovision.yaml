@@ -1,0 +1,32 @@
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: overprovisioning
+value: -10
+globalDefault: false
+description: "Priority class for reserve capacity"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: overprovisioning-reserve
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reserve
+  template:
+    metadata:
+      labels:
+        app: reserve
+    spec:
+      priorityClassName: overprovisioning
+      containers:
+      - name: pause
+        image: registry.k8s.io/pause:3.9
+        resources:
+          requests:
+            cpu: "1500m"
+            memory: "2Gi"

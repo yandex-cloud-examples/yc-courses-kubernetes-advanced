@@ -1,0 +1,27 @@
+# Раздел 4.3 — Constraint: экземпляр политики PVC (параметры, match по метке Gatekeeper, deny).
+# Сообщения и список StorageClass — как у ValidatingPolicy Kyverno (урок, раздел 3.2).
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sRestrictPersistentVolumeClaims
+metadata:
+  name: restrict-persistentvolumeclaims-gatekeeper
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: ["PersistentVolumeClaim"]
+    namespaceSelector:
+      matchLabels:
+        policies.gatekeeper.sh/enforce-pvc: "true"
+  parameters:
+    allowedStorageClasses:
+      - yc-network-hdd
+      - yc-network-ssd
+      - yc-network-nvme
+      - yc-network-ssd-io-m3
+      - yc-network-ssd-nonreplicated
+    msgInvalidStorageClass: |
+      Указанный storageClassName не входит в разрешённый список.
+      Задайте один из: yc-network-hdd, yc-network-ssd, yc-network-nvme, yc-network-ssd-io-m3, yc-network-ssd-nonreplicated — или оставьте storageClassName пустым/не задавайте поле, чтобы использовался StorageClass по умолчанию.
+    msgReadWriteMany: |
+      В accessModes нельзя использовать ReadWriteMany — замените на ReadWriteOnce или ReadWriteOncePod.

@@ -1,0 +1,46 @@
+{{ if eq .Values.config.cilium false }}
+---
+# A headless service is a service with a service IP but instead of load-balancing it will return the IPs of our associated Pods.
+# We use this to expose metrics to Prometheus.
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    prometheus.io/port: "{{ .Values.config.prometheusPort }}"
+    prometheus.io/scrape: "true"
+  labels:
+    k8s-app: node-local-dns
+  name: {{ .Values.config.name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  clusterIP: None
+  ports:
+    - name: metrics
+      port: {{ .Values.config.prometheusPort }}
+      targetPort: {{ .Values.config.prometheusPort }}
+  selector:
+    k8s-app: node-local-dns
+{{ else }}
+apiVersion: "cilium.io/v2"
+kind: CiliumLocalRedirectPolicy
+metadata:
+  name: "node-local-dns"
+  namespace: {{ .Release.Namespace }}
+spec:
+  redirectFrontend:
+    serviceMatcher:
+      serviceName: kube-dns
+      namespace: {{ .Release.Namespace }}
+  redirectBackend:
+    localEndpointSelector:
+      matchLabels:
+        k8s-app: node-local-dns
+    toPorts:
+      - port: "53"
+        name: dns
+        protocol: UDP
+      - port: "53"
+        name: dns-tcp
+        protocol: TCP
+{{ end }}
+

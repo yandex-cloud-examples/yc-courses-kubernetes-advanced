@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sysctl-pod-level-demo
+  namespace: demo
+  labels:
+    app: sysctl-pod-level-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sysctl-pod-level-demo
+  template:
+    metadata:
+      labels:
+        app: sysctl-pod-level-demo
+    spec:
+      securityContext:
+        sysctls:
+          - name: net.ipv4.tcp_keepalive_time
+            value: "120"
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:6.9.3
+          ports:
+            - name: http
+              containerPort: 9898
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 1
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 1
+            periodSeconds: 10

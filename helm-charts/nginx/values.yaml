@@ -1,0 +1,88 @@
+replicaCount: 1
+
+image:
+  repository: nginx
+  pullPolicy: IfNotPresent
+  tag: "1.25"
+
+nameOverride: ""
+fullnameOverride: ""
+
+# Nginx configuration and HTML content
+config:
+  # Nginx server configuration
+  nginxConfig: |
+    server {
+        listen 80;
+        server_name _;
+        
+        root /usr/share/nginx/html;
+        index index.html;
+        
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+        
+        location /ip {
+            default_type application/json;
+            return 200 '{"outgoing_ip":"$remote_addr"}';
+        }
+    }
+  # HTML content for index.html
+  indexHtml: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Nginx</title>
+    </head>
+    <body>
+        <h1>Welcome to Nginx</h1>
+    </body>
+    </html>
+
+service:
+  enabled: true
+  type: ClusterIP
+  # Simple port configuration (for backward compatibility)
+  port: 80
+  # Advanced port configuration (if ports is specified, port is ignored)
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+  # NodePort configuration (only used when type is NodePort)
+  nodePort: null
+  externalTrafficPolicy: ""  # Cluster or Local
+  internalTrafficPolicy: ""  # Cluster or Local
+  sessionAffinity: ""  # None or ClientIP
+  sessionAffinityConfig: {}
+  annotations: {}
+  labels: {}
+
+serviceAccount:
+  create: false
+
+podAnnotations: {}
+
+podSecurityContext: {}
+
+securityContext: {}
+
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 10m
+    memory: 32Mi
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+namespaceOverride: ""
+
+imagePullSecrets: []

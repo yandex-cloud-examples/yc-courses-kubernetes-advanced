@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: seccomp-podinfo-profile
+  namespace: seccomp-setup
+# Профиль аудита seccomp для podinfo (раздел 4.1).
+# SCMP_ACT_LOG — логирует syscalls для анализа, не блокирует их.
+data:
+  podinfo-audit.json: |
+    {
+      "defaultAction": "SCMP_ACT_LOG"
+    }

@@ -1,0 +1,98 @@
+# Default values for gwin-resources
+# namespace: gwin-system
+
+# YCCertificate configuration
+ycCertificate:
+  enabled: false
+  name: ""
+  certificateID: ""
+
+# Gateway configuration
+gateway:
+  enabled: false
+  name: gwin-gateway
+  # Annotations that cannot be moved to GatewayPolicy
+  # See documentation: https://yandex.cloud/ru/docs/managed-kubernetes/gwin-ref/gateway
+  annotations: {}
+  gatewayClassName: gwin-default
+  listeners:
+    - name: https
+      hostname: "*.example.com"
+      port: 443
+      protocol: HTTPS
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              project: my-project
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - group: gwin.yandex.cloud
+            kind: YCCertificate
+            name: my-project-certificate
+            namespace: my-project-ns
+  addresses:
+    - type: gwin.yandex.cloud/autoIPv4
+      value: auto
+    # - type: gwin.yandex.cloud/internalIPv4
+    #   value: ""  # Will be set from terraform
+
+# GatewayPolicy configuration
+# Use GatewayPolicy instead of annotations where possible
+# Documentation: https://yandex.cloud/ru/docs/managed-kubernetes/gwin-ref/gatewaypolicy#gateway
+gatewayPolicy:
+  enabled: false
+  name: gwin-gateway-policy
+  # Allow zonal shift between availability zones
+  allowZonalShift: false
+  # List of subnets for load balancer placement
+  # subnets: []
+  # List of security groups for load balancer
+  # securityGroups: []
+  # Logging settings
+  logs:
+    logGroupID: ""  # Optional, if not set uses default log group
+    disable: true
+    # Discard rules - rule name is dynamic (e.g., "no-noise-rule")
+    discardRule: {}
+      # "no-noise-rule":
+      #   httpCodes: [404, 500]
+      #   httpCodeIntervals: ["HTTP_4XX", "HTTP_5XX"]
+      #   grpcCodes: ["INTERNAL", "UNIMPLEMENTED"]
+      #   discardPercent: 10
+  # Autoscaling settings
+  autoScale:
+    minZoneSize: 2
+    maxSize: 6
+  # Zone traffic control - zone name is dynamic (e.g., "ru-central1-a")
+  zone:
+    "ru-central1-a":
+      receiveTraffic: false
+    "ru-central1-b":
+      receiveTraffic: false
+    "ru-central1-d":
+      receiveTraffic: false
+  # Settings for all listeners
+  # listeners:
+  #   # HTTP protocol settings for all listeners
+  #   http:
+  #     protocolSettings:
+  #       allowHTTP10: true
+  #       http2Options:
+  #         maxConcurrentStreams: 100
+  #   # RBAC settings for all listeners
+  #   rbac:
+  #     action: ALLOW
+  #     principals: {}
+  # Settings for specific listeners - listener name is dynamic (e.g., "http")
+  # listener:
+  #   "http":
+  #     http:
+  #       protocolSettings:
+  #         allowHTTP10: true
+  #   "stream-listener":
+  #     stream:
+  #       idleTimeout: "300s"
+

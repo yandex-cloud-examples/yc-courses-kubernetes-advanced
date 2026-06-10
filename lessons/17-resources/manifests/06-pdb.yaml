@@ -1,0 +1,21 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: alpha-web-pdb
+  namespace: team-alpha
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: alpha-web
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: beta-worker-pdb
+  namespace: team-beta
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: beta-worker

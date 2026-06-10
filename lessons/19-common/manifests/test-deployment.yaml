@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics-test-app
+  labels:
+    app: analytics-test
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: analytics-test
+  template:
+    metadata:
+      labels:
+        app: analytics-test
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.25-alpine
+          ports:
+            - containerPort: 80

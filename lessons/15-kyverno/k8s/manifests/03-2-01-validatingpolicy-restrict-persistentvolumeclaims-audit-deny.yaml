@@ -1,0 +1,31 @@
+# Раздел 3.2 — ValidatingPolicy для PVC: Audit + Deny (сразу блокировка на admission)
+# Allow-list для явно заданного storageClassName; пустое поле допускается (StorageClass по умолчанию).
+# Список классов — под типовой вывод `kubectl get storageclass` в Managed Kubernetes Yandex Cloud.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: restrict-persistentvolumeclaims
+spec:
+  validationActions:
+    - Audit
+    - Deny
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        policies.kyverno.io/enforce-pvc: "true"
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["persistentvolumeclaims"]
+  validations:
+    - message: >
+        Указанный storageClassName не входит в разрешённый список.
+        Задайте один из: yc-network-hdd, yc-network-ssd, yc-network-nvme, yc-network-ssd-io-m3, yc-network-ssd-nonreplicated — или оставьте storageClassName пустым/не задавайте поле, чтобы использовался StorageClass по умолчанию.
+      expression: (object.spec.?storageClassName.orValue('') == '' || object.spec.?storageClassName.orValue('') in ['yc-network-hdd', 'yc-network-ssd', 'yc-network-nvme', 'yc-network-ssd-io-m3', 'yc-network-ssd-nonreplicated'])
+    - message: >
+        В accessModes нельзя использовать ReadWriteMany — замените на ReadWriteOnce или ReadWriteOncePod.
+      expression: "!('ReadWriteMany' in object.spec.?accessModes.orValue([]))"

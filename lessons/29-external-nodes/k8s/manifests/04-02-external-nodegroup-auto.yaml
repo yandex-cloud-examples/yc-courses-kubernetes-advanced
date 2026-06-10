@@ -1,0 +1,14 @@
+# Перед apply подставьте IP auto-ВМ:
+#   terraform output -raw external_node_auto_internal_ip
+apiVersion: mks.yandex.cloud/v1alpha1
+kind: NodeGroup
+metadata:
+  name: lesson-29-external-auto
+  namespace: yandex-system
+spec:
+  ips:
+  - REPLACE_WITH_AUTO_IP
+  provisionBySsh:
+    sshKeySecret:
+      name: lesson-29-external-auto-ssh
+      namespace: yandex-system

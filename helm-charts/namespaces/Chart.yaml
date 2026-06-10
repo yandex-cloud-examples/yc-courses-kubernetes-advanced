@@ -1,0 +1,7 @@
+apiVersion: v2
+name: namespaces
+description: Helm chart for creating Kubernetes namespaces with labels
+type: application
+version: 0.1.0
+appVersion: "1.0"
+

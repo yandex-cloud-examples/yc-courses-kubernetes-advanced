@@ -1,0 +1,28 @@
+{{- if and .Values.datasource.enabled .Values.datasource.prometheus.enabled }}
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDatasource
+metadata:
+  name: {{ include "grafana-instance.fullname" . }}-prometheus
+  namespace: {{ include "grafana-instance.namespace" . }}
+  labels:
+    {{- include "grafana-instance.labels" . | nindent 4 }}
+spec:
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      {{- include "grafana-instance.selectorLabels" . | nindent 6 }}
+      {{- with .Values.grafana.labels }}
+      {{- toYaml . | nindent 6 }}
+      {{- end }}
+  datasource:
+    name: {{ .Values.datasource.prometheus.name }}
+    type: {{ .Values.datasource.prometheus.type }}
+    access: {{ .Values.datasource.prometheus.access }}
+    url: {{ .Values.datasource.prometheus.url }}
+    isDefault: {{ .Values.datasource.prometheus.isDefault }}
+    {{- if .Values.datasource.prometheus.jsonData }}
+    jsonData:
+      {{- toYaml .Values.datasource.prometheus.jsonData | nindent 6 }}
+    {{- end }}
+{{- end }}
+

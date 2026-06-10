@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: podinfo-unsafe-sysctl
+  namespace: demo
+  labels:
+    app: podinfo-unsafe-sysctl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: podinfo-unsafe-sysctl
+  template:
+    metadata:
+      labels:
+        app: podinfo-unsafe-sysctl
+    spec:
+      securityContext:
+        sysctls:
+          - name: vm.max_map_count
+            value: "262144"
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:6.9.3
+          ports:
+            - name: http
+              containerPort: 9898
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 1
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 1
+            periodSeconds: 10

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ciliumnetworkpolicy
+description: A Helm chart for creating CiliumNetworkPolicy resources
+type: application
+version: 0.1.0
+appVersion: "1.0"

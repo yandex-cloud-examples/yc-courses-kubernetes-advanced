@@ -1,0 +1,12 @@
+{{- if .Values.k6.configMap.create }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "k6.configMapName" . }}
+  namespace: {{ include "k6.namespace" . }}
+  labels:
+    {{- include "k6.labels" . | nindent 4 }}
+data:
+  {{ .Values.k6.configMap.key }}: |
+{{ .Values.k6.configMap.content | indent 4 }}
+{{- end }}

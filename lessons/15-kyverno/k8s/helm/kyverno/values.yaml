@@ -1,0 +1,41 @@
+# Базовые значения для установки Kyverno (урок 15).
+# Чарт: ../../../helm-charts/kyverno
+#
+# Пример:
+#   helm install kyverno ../../../helm-charts/kyverno \
+#     --namespace kyverno \
+#     --create-namespace \
+#     -f k8s/helm/kyverno/values.yaml
+
+# CRD ставятся этим релизом Helm (нужны до создания политик).
+crds:
+  install: true
+
+# Отдельный reports-server для практики не требуется.
+reportsServer:
+  enabled: false
+
+# OpenReports в учебном кластере не включаем.
+openreports:
+  enabled: false
+
+# Дашборды Grafana из чарта не создаём (при необходимости включите вручную).
+grafana:
+  enabled: false
+
+# Реплики: первая строка — учебный кластер; закомментированная replicas — ориентир для HA (несколько узлов).
+admissionController:
+  replicas: 1
+  # replicas: 3
+
+backgroundController:
+  replicas: 1
+  # replicas: 2
+
+cleanupController:
+  replicas: 1
+  # replicas: 2
+
+reportsController:
+  replicas: 1
+  # replicas: 2

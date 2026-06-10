@@ -1,0 +1,17 @@
+apiVersion: v2
+name: grafana-instance
+description: Helm chart for deploying Grafana using Grafana Operator (Grafana CRD)
+type: application
+version: 0.1.0
+appVersion: "10.0.0"
+keywords:
+  - grafana
+  - monitoring
+  - visualization
+  - operator
+maintainers:
+  - name: YC K8s Advanced
+home: https://grafana.com
+sources:
+  - https://github.com/grafana-operator/grafana-operator
+

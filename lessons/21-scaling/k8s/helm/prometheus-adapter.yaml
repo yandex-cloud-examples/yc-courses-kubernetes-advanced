@@ -1,0 +1,16 @@
+prometheus:
+  url: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local.
+  port: 9090
+  path: ""
+
+rules:
+  custom:
+    - seriesQuery: 'http_requests_total{namespace!="",pod!=""}'
+      resources:
+        overrides:
+          namespace: {resource: "namespace"}
+          pod: {resource: "pod"}
+      name:
+        matches: "^(.*)_total"
+        as: "http_rps_per_pod"
+      metricsQuery: 'rate(<<.Series>>{<<.LabelMatchers>>}[1m])'

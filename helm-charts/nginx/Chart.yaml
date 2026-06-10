@@ -1,0 +1,6 @@
+apiVersion: v2
+name: nginx
+description: A simple nginx chart with customizable config and HTML
+type: application
+version: 0.1.0
+appVersion: "1.25"

@@ -1,0 +1,282 @@
+# Default values for grafana-instance
+# This chart deploys Grafana using Grafana Operator (Grafana CRD)
+# Grafana Operator must be installed in the cluster before deploying this chart
+
+# Namespace where Grafana will be deployed
+# namespace: monitoring
+
+fullnameOverride: ""
+nameOverride: "grafana"
+
+# Grafana configuration
+grafana:
+  # Enable Grafana deployment
+  enabled: true
+  name: grafana
+
+  # Grafana instance labels (used for matching GrafanaDashboard and GrafanaDataSource)
+  labels:
+    app: grafana
+
+  # Grafana configuration
+  config:
+    # Security settings
+    security:
+      admin_user: admin
+      # admin_password will be generated if not specified
+      # admin_password: ""
+    
+    # Server settings
+    server:
+      http_port: "3000"
+      protocol: http
+    
+    # Logging
+    log:
+      level: info
+      mode: console
+    
+    # Database (default: sqlite3)
+    database:
+      type: sqlite3
+    
+    # Users
+    users:
+      allow_sign_up: "false"
+      allow_org_create: "false"
+    
+    # Anonymous access
+    auth:
+      anonymous: "false"
+
+  # Deployment configuration
+  deployment:
+    replicas: 1
+    
+    # Resource limits
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 100m
+        memory: 128Mi
+    
+    # Node selector
+    nodeSelector: {}
+    
+    # Tolerations
+    tolerations: []
+    
+    # Affinity
+    affinity: {}
+
+  # Service configuration
+  service:
+    type: ClusterIP
+    port: 3000
+    annotations: {}
+
+  # Ingress configuration
+  ingress:
+    enabled: false
+    className: ""
+    # Simplified configuration (will be converted to rules)
+    hostname: grafana.example.com
+    path: /
+    pathType: Prefix
+    # Advanced configuration (overrides hostname/path if specified)
+    # rules:
+    #   - host: grafana.example.com
+    #     http:
+    #       paths:
+    #         - path: /
+    #           pathType: Prefix
+    #           backend:
+    #             service:
+    #               name: grafana
+    #               port:
+    #                 number: 3000
+    annotations: {}
+    labels: {}
+    tls: []
+    # - secretName: grafana-tls
+    #   hosts:
+    #     - grafana.example.com
+  
+  # HTTPRoute configuration (for Gateway API)
+  httpRoute:
+    enabled: false
+    gatewayName: gwin-gateway
+    gatewayNamespace: gwin-system
+    # Simplified configuration
+    hostnames: []
+    # - grafana.example.com
+    # Advanced configuration (overrides simplified if specified)
+    # parentRefs:
+    #   - name: gwin-gateway
+    #     namespace: gwin-system
+    # rules:
+    #   - matches:
+    #       - path:
+    #           type: PathPrefix
+    #           value: /
+    #     backendRefs:
+    #       - name: grafana
+    #         port: 3000
+    #         kind: Service
+    annotations: {}
+    labels: {}
+
+  # Dashboard label selector (for matching GrafanaDashboard CRDs)
+  dashboardLabelSelector: []
+  # Example:
+  # - matchExpressions:
+  #     - key: app
+  #       operator: In
+  #       values:
+  #         - grafana
+
+  # Persistence configuration
+  persistence:
+    enabled: true
+    storageClassName: ""
+    accessModes:
+      - ReadWriteOnce
+    size: 10Gi
+
+  # ServiceAccount (optional - Grafana Operator creates it automatically if not specified)
+  serviceAccount:
+    name: ""  # Leave empty to let Grafana Operator create ServiceAccount automatically
+
+# GrafanaDataSource configuration
+datasource:
+  # Enable creation of GrafanaDataSource CRD
+  enabled: true
+  
+  # Prometheus datasource
+  prometheus:
+    enabled: true
+    name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus-operated.monitoring.svc.cluster.local:9090
+    isDefault: true
+    jsonData:
+      timeInterval: "5s"
+      tlsSkipVerify: true
+
+# ConfigMaps with Grafana dashboards
+dashboardConfigMaps:
+  # Enable creation of ConfigMaps with dashboard JSON
+  enabled: false
+  
+  # List of ConfigMaps to create
+  configMaps: []
+  # Example 1: ConfigMap with inline JSON (single dashboard)
+  # - enabled: true
+  #   name: my-dashboard-configmap
+  #   namespace: monitoring  # Optional, defaults to grafana namespace
+  #   labels: {}
+  #   annotations: {}
+  #   data:
+  #     dashboard.json: |
+  #       {
+  #         "dashboard": {
+  #           "title": "My Dashboard",
+  #           "panels": []
+  #         }
+  #       }
+  # Example 2: ConfigMap with multiple dashboard files (inline JSON)
+  # - enabled: true
+  #   name: multiple-dashboards-configmap
+  #   namespace: monitoring  # Optional, defaults to grafana namespace
+  #   labels: {}
+  #   annotations: {}
+  #   data:
+  #     dashboard1.json: |
+  #       {
+  #         "dashboard": {
+  #           "title": "Dashboard 1",
+  #           "panels": []
+  #         }
+  #       }
+  #     dashboard2.json: |
+  #       {
+  #         "dashboard": {
+  #           "title": "Dashboard 2",
+  #           "panels": []
+  #         }
+  #       }
+  # Example 3: ConfigMap with dashboard in base64
+  # Useful when passing dashboard JSON through environment variables or avoiding special character escaping
+  # To encode JSON to base64: echo -n '{"dashboard":{"title":"My Dashboard","panels":[]}}' | base64
+  # - enabled: true
+  #   name: dashboard-base64-configmap
+  #   namespace: monitoring  # Optional, defaults to grafana namespace
+  #   labels: {}
+  #   annotations: {}
+  #   dataBase64:
+  #     dashboard.json: "eyJkYXNoYm9hcmQiOnsidGl0bGUiOiJNeSBEYXNoYm9hcmQiLCJwYW5lbHMiOltdfX0="
+  # Example 4: ConfigMap with multiple base64-encoded dashboards
+  # - enabled: true
+  #   name: multiple-dashboards-base64-configmap
+  #   namespace: monitoring  # Optional, defaults to grafana namespace
+  #   dataBase64:
+  #     dashboard1.json: "eyJkYXNoYm9hcmQiOnsidGl0bGUiOiJEYXNoYm9hcmQgMSIsInBhbmVscyI6W119fQ=="
+  #     dashboard2.json: "eyJkYXNoYm9hcmQiOnsidGl0bGUiOiJEYXNoYm9hcmQgMiIsInBhbmVscyI6W119fQ=="
+  # Example 5: ConfigMap with both inline JSON and base64-encoded dashboards
+  # - enabled: true
+  #   name: mixed-dashboards-configmap
+  #   namespace: monitoring  # Optional, defaults to grafana namespace
+  #   labels: {}
+  #   annotations: {}
+  #   data:
+  #     inline-dashboard.json: |
+  #       {
+  #         "dashboard": {
+  #           "title": "Inline Dashboard",
+  #           "panels": []
+  #         }
+  #       }
+  #   dataBase64:
+  #     base64-dashboard.json: "eyJkYXNoYm9hcmQiOnsidGl0bGUiOiJCYXNlNjQgRGFzaGJvYXJkIiwicGFuZWxzIjpbXX19"
+
+# GrafanaDashboard configuration
+dashboard:
+  # Enable creation of GrafanaDashboard CRDs
+  enabled: false
+  
+  # Default folder for all dashboards
+  folder: "General"
+  
+  # Default resync period for all dashboards
+  resyncPeriod: "10m"
+  
+  # List of dashboards to create
+  dashboards: []
+  # Example 1: Dashboard from ConfigMap
+  # - name: my-dashboard
+  #   folder: "Custom"
+  #   configMapRef:
+  #     name: my-dashboard-configmap
+  #     key: dashboard.json
+  #   instanceSelector:
+  #     app: grafana
+  # Example 2: Dashboard from URL
+  # - name: example-dashboard
+  #   url: https://raw.githubusercontent.com/grafana/grafana/main/public/dashboards/example.json
+  #   contentCacheDuration: "1h"
+  # Example 3: Dashboard from inline JSON
+  # - name: inline-dashboard
+  #   json: |
+  #     {
+  #       "dashboard": {
+  #         "title": "My Dashboard",
+  #         "panels": []
+  #       }
+  #     }
+
+
+
+

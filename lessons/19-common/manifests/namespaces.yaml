@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: team-analytics
+  labels:
+    team: analytics
+    environment: shared-cluster
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: team-payments
+  labels:
+    team: payments
+    environment: shared-cluster

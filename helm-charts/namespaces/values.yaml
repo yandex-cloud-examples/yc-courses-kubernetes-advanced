@@ -1,0 +1,11 @@
+# Default values for namespaces chart
+# This chart creates Kubernetes namespaces with labels
+
+# Dictionary of namespaces to create (key is namespace name)
+namespaces:
+  # Example namespace configuration
+  # demo:
+  #   labels:
+  #     app: podinfo
+  #   annotations: {}
+

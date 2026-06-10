@@ -1,0 +1,61 @@
+{{- if .Values.gatewayPolicy.enabled }}
+apiVersion: gwin.yandex.cloud/v1
+kind: GatewayPolicy
+metadata:
+  name: {{ .Values.gatewayPolicy.name }}
+  namespace: {{ .Values.namespace | default .Release.Namespace }}
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: {{ .Values.gateway.name }}
+  policy:
+    {{- with .Values.gatewayPolicy }}
+    {{- if hasKey . "allowZonalShift" }}
+    allowZonalShift: {{ .allowZonalShift }}
+    {{- end }}
+    {{- with .subnets }}
+    subnets:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .securityGroups }}
+    securityGroups:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .logs }}
+    logs:
+      {{- if and (hasKey . "logGroupID") .logGroupID }}
+      logGroupID: {{ .logGroupID | quote }}
+      {{- end }}
+      {{- if hasKey . "disable" }}
+      disable: {{ .disable }}
+      {{- end }}
+      {{- with .discardRule }}
+      discardRule:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- end }}
+    {{- with .autoScale }}
+    autoScale:
+      {{- if hasKey . "minZoneSize" }}
+      minZoneSize: {{ .minZoneSize }}
+      {{- end }}
+      {{- if hasKey . "maxSize" }}
+      maxSize: {{ .maxSize }}
+      {{- end }}
+    {{- end }}
+    {{- with .zone }}
+    zone:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .listeners }}
+    listeners:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .listener }}
+    listener:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- end }}
+{{- end }}
+

@@ -1,0 +1,59 @@
+{{- if and .Values.dashboard.enabled (gt (len .Values.dashboard.dashboards) 0) }}
+{{- range $index, $dashboard := .Values.dashboard.dashboards }}
+{{- $dashboardName := $dashboard.name | default (printf "%s-dashboard-%d" (include "grafana-instance.fullname" $) $index) }}
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: {{ $dashboardName }}
+  namespace: {{ include "grafana-instance.namespace" $ }}
+  labels:
+    {{- include "grafana-instance.labels" $ | nindent 4 }}
+    {{- with $dashboard.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with $dashboard.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  allowCrossNamespaceImport: {{ $dashboard.allowCrossNamespaceImport | default true }}
+  {{- if $dashboard.resyncPeriod }}
+  resyncPeriod: {{ $dashboard.resyncPeriod | quote }}
+  {{- else if .Values.dashboard.resyncPeriod }}
+  resyncPeriod: {{ .Values.dashboard.resyncPeriod | quote }}
+  {{- end }}
+  {{- if $dashboard.folder }}
+  folder: {{ $dashboard.folder | quote }}
+  {{- else if .Values.dashboard.folder }}
+  folder: {{ .Values.dashboard.folder | quote }}
+  {{- end }}
+  instanceSelector:
+    matchLabels:
+      {{- if $dashboard.instanceSelector }}
+        {{- toYaml $dashboard.instanceSelector | nindent 6 }}
+      {{- else }}
+        {{- include "grafana-instance.selectorLabels" $ | nindent 6 }}
+        {{- with $.Values.grafana.labels }}
+        {{- toYaml . | nindent 6 }}
+        {{- end }}
+      {{- end }}
+  {{- if $dashboard.configMapRef }}
+  configMapRef:
+    name: {{ $dashboard.configMapRef.name }}
+    key: {{ $dashboard.configMapRef.key }}
+    {{- if $dashboard.configMapRef.optional }}
+    optional: {{ $dashboard.configMapRef.optional }}
+    {{- end }}
+  {{- else if $dashboard.json }}
+  json: |
+    {{- $dashboard.json | nindent 4 }}
+  {{- else if $dashboard.url }}
+  url: {{ $dashboard.url }}
+  {{- if $dashboard.contentCacheDuration }}
+  contentCacheDuration: {{ $dashboard.contentCacheDuration | quote }}
+  {{- end }}
+  {{- end }}
+---
+{{- end }}
+{{- end }}
+

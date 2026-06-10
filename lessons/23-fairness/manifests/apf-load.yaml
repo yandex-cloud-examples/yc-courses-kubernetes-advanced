@@ -1,0 +1,15 @@
+global:
+  gc: true
+
+jobs:
+  - name: api-load
+    jobType: create
+    jobIterations: 20000
+    qps: 200
+    burst: 200
+    namespace: loadtest-run
+    namespacedIterations: false
+    waitWhenFinished: false
+    objects:
+      - objectTemplate: configmap-template.yaml
+        replicas: 1

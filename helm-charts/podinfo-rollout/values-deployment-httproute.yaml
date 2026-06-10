@@ -1,0 +1,90 @@
+# Пример конфигурации для Deployment с HTTPRoute
+# Использование: helm install podinfo-rollout . -f values-deployment-httproute.yaml \
+#   --set httpRoutes[0].hostnames[0]=podinfo.example.com \
+#   --set httpRoutes[1].hostnames[0]=podinfo.example.com
+
+# Количество реплик
+replicaCount: 2
+
+# Уровень логирования
+logLevel: debug
+
+# Настройки UI
+ui:
+  color: "#34577c"
+  message: "Deployment with HTTPRoute"
+
+# Отключить fault injection
+faults:
+  delay: false
+  error: false
+  unhealthy: false
+  unready: false
+  testFail: false
+  testTimeout: false
+
+# Лимиты и запросы ресурсов
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 10m
+    memory: 32Mi
+
+# Конфигурация Service
+service:
+  enabled: true
+  type: NodePort
+  httpPort: 9898
+  externalPort: 9898
+
+# Конфигурация Ingress (отключен)
+ingress:
+  enabled: false
+
+# Rollout не используется (будет создан Deployment)
+rollout:
+  strategy: null
+
+# Конфигурация HTTPRoute для Gateway API
+httpRoutes:
+  # HTTPRoute для редиректа с HTTP на HTTPS
+  - name: podinfo-redirect
+    parentRefs:
+      - name: gwin-gateway
+        namespace: gwin-system
+        sectionName: http
+    hostnames:
+      - podinfo.example.com
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+        filters:
+          - type: RequestRedirect
+            requestRedirect:
+              scheme: https
+              statusCode: 301
+
+  # HTTPRoute для основного HTTPS трафика
+  - name: podinfo-https
+    parentRefs:
+      - name: gwin-gateway
+        namespace: gwin-system
+        sectionName: https
+    hostnames:
+      - podinfo.example.com
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+        # Backend reference - указываем на основной Service
+        backendRefs:
+          - name: podinfo
+            namespace: default
+            port: 9898
+            weight: 100
+

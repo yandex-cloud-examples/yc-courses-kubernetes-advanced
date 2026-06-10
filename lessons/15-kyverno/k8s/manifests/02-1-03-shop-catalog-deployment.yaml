@@ -1,0 +1,36 @@
+# Раздел 2.1 — фиксированный тег версии
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-catalog
+  namespace: demo
+  labels:
+    app: shop-catalog
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shop-catalog
+  template:
+    metadata:
+      labels:
+        app: shop-catalog
+    spec:
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:6.9.3
+          ports:
+            - name: http
+              containerPort: 9898
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 1
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 1
+            periodSeconds: 10

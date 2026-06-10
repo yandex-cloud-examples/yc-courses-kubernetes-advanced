@@ -1,0 +1,21 @@
+apiVersion: flowcontrol.apiserver.k8s.io/v1
+kind: FlowSchema
+metadata:
+  name: loadtest-flow
+spec:
+  priorityLevelConfiguration:
+    name: loadtest-limited
+  matchingPrecedence: 7000
+  distinguisherMethod:
+    type: ByUser
+  rules:
+    - subjects:
+        - kind: ServiceAccount
+          serviceAccount:
+            name: burner-sa
+            namespace: loadtest
+      resourceRules:
+        - verbs: ["*"]
+          apiGroups: ["*"]
+          resources: ["*"]
+          namespaces: ["*"]

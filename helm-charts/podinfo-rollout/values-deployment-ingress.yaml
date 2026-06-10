@@ -1,0 +1,69 @@
+# Пример конфигурации для Deployment с Ingress
+# Использование: helm install podinfo-rollout . -f values-deployment-ingress.yaml \
+#   --set ingress.hosts[0].host=podinfo.example.com \
+#   --set ingress.tls[0].hosts[0]=podinfo.example.com
+
+# Количество реплик
+replicaCount: 2
+
+# Уровень логирования
+logLevel: debug
+
+# Настройки UI
+ui:
+  color: "#34577c"
+  message: "Deployment with Ingress"
+
+# Отключить fault injection
+faults:
+  delay: false
+  error: false
+  unhealthy: false
+  unready: false
+  testFail: false
+  testTimeout: false
+
+# Лимиты и запросы ресурсов
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 10m
+    memory: 32Mi
+
+# Конфигурация Service
+service:
+  enabled: true
+  type: ClusterIP
+  httpPort: 9898
+  externalPort: 9898
+
+# Конфигурация Ingress
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  # Имена хостов задаются через --set при установке
+  # Пример: --set ingress.hosts[0].host=podinfo.example.com
+  hosts:
+    - host: podinfo.example.com  # Значение передается через helm --set при деплое
+      paths:
+        - path: /
+          pathType: Prefix
+  # TLS конфигурация (опционально)
+  # Имена хостов для TLS также задаются через --set
+  # Пример: --set ingress.tls[0].hosts[0]=podinfo.example.com
+  tls:
+    - secretName: podinfo-tls
+      hosts:
+        - podinfo.example.com  # Значение передается через helm --set при деплое
+
+# Rollout не используется (будет создан Deployment)
+rollout:
+  strategy: null
+
+# HTTPRoute не используется
+httpRoutes: []
+

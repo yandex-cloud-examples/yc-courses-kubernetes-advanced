@@ -1,0 +1,12 @@
+apiVersion: v1
+appVersion: 6.9.3
+description: Podinfo Helm chart with Argo Rollouts support for Kubernetes
+home: https://github.com/stefanprodan/podinfo
+kubeVersion: '>=1.23.0-0'
+maintainers:
+- email: stefanprodan@users.noreply.github.com
+  name: stefanprodan
+name: podinfo-rollout
+sources:
+- https://github.com/stefanprodan/podinfo
+version: 6.9.3

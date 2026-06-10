@@ -1,0 +1,15 @@
+apiVersion: flowcontrol.apiserver.k8s.io/v1
+kind: PriorityLevelConfiguration
+metadata:
+  name: loadtest-limited
+spec:
+  type: Limited
+  limited:
+    nominalConcurrencyShares: 2
+    lendablePercent: 0
+    limitResponse:
+      type: Queue
+      queuing:
+        queues: 16
+        queueLengthLimit: 10
+        handSize: 4

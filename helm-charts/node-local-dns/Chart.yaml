@@ -1,0 +1,31 @@
+name: node-local-dns
+home: https://github.com/lablabs/k8s-nodelocaldns-helm
+sources:
+    - https://github.com/kubernetes/kubernetes/tree/master/cluster/addons/dns/nodelocaldns
+version: 1.5.1
+description: NodeLocal DNS Cache helm chart
+keywords:
+    - node
+    - dns
+    - cache
+    - kubernetes
+maintainers:
+    - name: martinhaus
+      email: ""
+      url: ""
+    - name: haad
+      email: ""
+      url: ""
+icon: ""
+apiversion: v2
+condition: ""
+tags: ""
+appversion: 1.23.0
+deprecated: false
+annotations:
+    artifacthub.io/changes: |-
+        - Initial helm chart changelog
+        - Update node-cache version, add support for better granular logging.
+kubeversion: ""
+dependencies: []
+type: application

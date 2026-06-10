@@ -1,0 +1,190 @@
+{{- if .Values.grafana.enabled }}
+apiVersion: grafana.integreatly.org/v1beta1
+kind: Grafana
+metadata:
+  name: {{ include "grafana-instance.grafanaName" . }}
+  namespace: {{ include "grafana-instance.namespace" . }}
+  labels:
+    {{- include "grafana-instance.labels" . | nindent 4 }}
+    {{- with .Values.grafana.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  config:
+    {{- with .Values.grafana.config.security }}
+    security:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .Values.grafana.config.server }}
+    server:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .Values.grafana.config.log }}
+    log:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .Values.grafana.config.database }}
+    database:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .Values.grafana.config.users }}
+    users:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .Values.grafana.config.auth }}
+    auth:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+  {{- if .Values.grafana.deployment }}
+  deployment:
+    {{- if .Values.grafana.deployment.replicas }}
+    replicas: {{ .Values.grafana.deployment.replicas }}
+    {{- end }}
+    {{- with .Values.grafana.deployment.resources }}
+    resources:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- if .Values.grafana.deployment.nodeSelector }}
+    nodeSelector:
+      {{- toYaml .Values.grafana.deployment.nodeSelector | nindent 6 }}
+    {{- end }}
+    {{- if .Values.grafana.deployment.tolerations }}
+    tolerations:
+      {{- toYaml .Values.grafana.deployment.tolerations | nindent 6 }}
+    {{- end }}
+    {{- if .Values.grafana.deployment.affinity }}
+    affinity:
+      {{- toYaml .Values.grafana.deployment.affinity | nindent 6 }}
+    {{- end }}
+  {{- end }}
+  {{- if .Values.grafana.service }}
+  service:
+    {{- if or .Values.grafana.service.annotations .Values.grafana.service.labels }}
+    metadata:
+    {{- if .Values.grafana.service.annotations }}
+    annotations:
+        {{- toYaml .Values.grafana.service.annotations | nindent 8 }}
+      {{- end }}
+      {{- if .Values.grafana.service.labels }}
+      labels:
+        {{- toYaml .Values.grafana.service.labels | nindent 8 }}
+      {{- end }}
+    {{- end }}
+    spec:
+      {{- if .Values.grafana.service.type }}
+      type: {{ .Values.grafana.service.type }}
+      {{- end }}
+      {{- if .Values.grafana.service.port }}
+      ports:
+        - port: {{ .Values.grafana.service.port }}
+          targetPort: {{ .Values.grafana.service.targetPort | default .Values.grafana.service.port }}
+          protocol: {{ .Values.grafana.service.protocol | default "TCP" }}
+          {{- if .Values.grafana.service.portName }}
+          name: {{ .Values.grafana.service.portName }}
+          {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- if .Values.grafana.ingress.enabled }}
+  ingress:
+    {{- if or .Values.grafana.ingress.annotations .Values.grafana.ingress.labels }}
+    metadata:
+      {{- if .Values.grafana.ingress.annotations }}
+      annotations:
+        {{- toYaml .Values.grafana.ingress.annotations | nindent 8 }}
+      {{- end }}
+      {{- if .Values.grafana.ingress.labels }}
+      labels:
+        {{- toYaml .Values.grafana.ingress.labels | nindent 8 }}
+      {{- end }}
+    {{- end }}
+    spec:
+      {{- if .Values.grafana.ingress.className }}
+      ingressClassName: {{ .Values.grafana.ingress.className }}
+      {{- end }}
+      {{- if .Values.grafana.ingress.rules }}
+      rules:
+        {{- toYaml .Values.grafana.ingress.rules | nindent 8 }}
+      {{- else if .Values.grafana.ingress.hostname }}
+      rules:
+        - host: {{ .Values.grafana.ingress.hostname }}
+          http:
+            paths:
+              - path: {{ .Values.grafana.ingress.path | default "/" }}
+                pathType: {{ .Values.grafana.ingress.pathType | default "Prefix" }}
+                backend:
+                  service:
+                    name: {{ include "grafana-instance.grafanaName" . }}
+                    port:
+                      number: {{ .Values.grafana.service.port | default 3000 }}
+      {{- end }}
+      {{- if .Values.grafana.ingress.tls }}
+      tls:
+        {{- toYaml .Values.grafana.ingress.tls | nindent 8 }}
+      {{- end }}
+  {{- end }}
+  {{- if .Values.grafana.persistence.enabled }}
+  persistence:
+    enabled: true
+    {{- if .Values.grafana.persistence.storageClassName }}
+    storageClassName: {{ .Values.grafana.persistence.storageClassName }}
+    {{- end }}
+    {{- if .Values.grafana.persistence.accessModes }}
+    accessModes:
+      {{- toYaml .Values.grafana.persistence.accessModes | nindent 6 }}
+    {{- end }}
+    {{- if .Values.grafana.persistence.size }}
+    size: {{ .Values.grafana.persistence.size }}
+    {{- end }}
+  {{- end }}
+  {{- if .Values.grafana.serviceAccount.name }}
+  serviceAccount:
+    name: {{ .Values.grafana.serviceAccount.name }}
+  {{- end }}
+  {{- if .Values.grafana.dashboardLabelSelector }}
+  dashboardLabelSelector:
+    {{- toYaml .Values.grafana.dashboardLabelSelector | nindent 4 }}
+  {{- end }}
+  {{- if .Values.grafana.httpRoute.enabled }}
+  httpRoute:
+    {{- if or .Values.grafana.httpRoute.annotations .Values.grafana.httpRoute.labels }}
+    metadata:
+      {{- if .Values.grafana.httpRoute.annotations }}
+      annotations:
+        {{- toYaml .Values.grafana.httpRoute.annotations | nindent 8 }}
+      {{- end }}
+      {{- if .Values.grafana.httpRoute.labels }}
+      labels:
+        {{- toYaml .Values.grafana.httpRoute.labels | nindent 8 }}
+      {{- end }}
+    {{- end }}
+    spec:
+      {{- if .Values.grafana.httpRoute.parentRefs }}
+      parentRefs:
+        {{- toYaml .Values.grafana.httpRoute.parentRefs | nindent 8 }}
+      {{- else if or .Values.grafana.httpRoute.gatewayName .Values.grafana.httpRoute.gatewayNamespace }}
+      parentRefs:
+        - name: {{ .Values.grafana.httpRoute.gatewayName | default "gwin-gateway" }}
+          namespace: {{ .Values.grafana.httpRoute.gatewayNamespace | default "gwin-system" }}
+      {{- end }}
+      {{- if .Values.grafana.httpRoute.hostnames }}
+      hostnames:
+        {{- toYaml .Values.grafana.httpRoute.hostnames | nindent 8 }}
+      {{- end }}
+      {{- if .Values.grafana.httpRoute.rules }}
+      rules:
+        {{- toYaml .Values.grafana.httpRoute.rules | nindent 8 }}
+      {{- else if .Values.grafana.httpRoute.hostnames }}
+      rules:
+        - name: {{ .Values.grafana.httpRoute.gatewayName | default "gwin-gateway" }}-rule
+          matches:
+            - path:
+                type: PathPrefix
+                value: /
+          backendRefs:
+            - kind: Service
+              name: {{ include "grafana-instance.grafanaName" . }}-service
+              port: {{ .Values.grafana.service.port | default 3000 }}
+      {{- end }}
+  {{- end }}
+{{- end }}
+

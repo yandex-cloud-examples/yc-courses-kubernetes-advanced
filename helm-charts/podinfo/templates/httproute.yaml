@@ -1,0 +1,45 @@
+{{- if and .Values.httpRoutes (gt (len .Values.httpRoutes) 0) -}}
+{{- $fullName := include "podinfo.fullname" . -}}
+{{- range $index, $route := .Values.httpRoutes }}
+{{- $routeName := $route.name | default (printf "%s-%d" $fullName $index) }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ $routeName }}
+  namespace: {{ include "podinfo.namespace" $ }}
+  labels:
+    {{- include "podinfo.labels" $ | nindent 4 }}
+    {{- with $route.additionalLabels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with $route.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  parentRefs:
+    {{- with $route.parentRefs }}
+      {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with $route.hostnames }}
+  hostnames:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+    {{- range $route.rules }}
+    {{- with .matches }}
+    - matches:
+      {{- toYaml . | nindent 8 }}
+    {{- end }}
+    {{- with .filters }}
+      filters:
+      {{- toYaml . | nindent 8 }}
+    {{- end }}
+    {{- with .backendRefs }}
+      backendRefs:
+      {{- toYaml . | nindent 8 }}
+    {{- end }}
+    {{- end }}
+---
+{{- end }}
+{{- end }}

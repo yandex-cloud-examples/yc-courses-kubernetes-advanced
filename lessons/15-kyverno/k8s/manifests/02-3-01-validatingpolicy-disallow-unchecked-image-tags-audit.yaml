@@ -1,0 +1,30 @@
+# Раздел 2.3 — только аудит и фоновая проверка (наследие без блокировки admission)
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: disallow-unchecked-image-tags
+spec:
+  validationActions:
+    - Audit
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        # Неймспейсы с этой меткой попадают под политику (в уроке метку ставит Terraform на demo)
+        policies.kyverno.io/enforce-images: "true"
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - message: >
+        Зафиксируйте образ: не используйте тег :latest; укажите явный тег (name:tag) или digest (…@sha256:…).
+        Ссылка только в виде registry/repo без «:tag» и без «@digest» запрещена. Строка image с двоеточием в конце
+        недопустима — API Kubernetes отклонит её как InvalidImageName ещё до политики.
+      expression: |
+        object.spec.containers.all(c, !c.image.endsWith(':latest') && !c.image.endsWith(':') && (c.image.contains(':') || c.image.contains('@'))) &&
+        object.spec.?initContainers.orValue([]).all(c, !c.image.endsWith(':latest') && !c.image.endsWith(':') && (c.image.contains(':') || c.image.contains('@'))) &&
+        object.spec.?ephemeralContainers.orValue([]).all(c, !c.image.endsWith(':latest') && !c.image.endsWith(':') && (c.image.contains(':') || c.image.contains('@')))

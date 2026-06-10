@@ -1,0 +1,43 @@
+# DaemonSet для размещения кастомных seccomp профилей на узлах.
+# Копирует профили из ConfigMap seccomp-podinfo-profile в /var/lib/kubelet/seccomp/ на каждом узле.
+# Сначала примените 04-seccomp-namespace.yaml, ConfigMap, затем этот DaemonSet.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: seccomp-profile-installer
+  namespace: seccomp-setup
+spec:
+  selector:
+    matchLabels:
+      app: seccomp-profile-installer
+  template:
+    metadata:
+      labels:
+        app: seccomp-profile-installer
+    spec:
+      hostPID: true
+      containers:
+        - name: installer
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              cp /profile/* /host/var/lib/kubelet/seccomp/
+              sleep infinity
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: profile
+              mountPath: /profile
+              readOnly: true
+            - name: host-seccomp
+              mountPath: /host/var/lib/kubelet/seccomp
+      volumes:
+        - name: profile
+          configMap:
+            name: seccomp-podinfo-profile
+        - name: host-seccomp
+          hostPath:
+            path: /var/lib/kubelet/seccomp
+            type: DirectoryOrCreate

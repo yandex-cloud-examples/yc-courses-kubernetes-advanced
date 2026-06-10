@@ -1,0 +1,36 @@
+# Раздел 2.9 — обновляем Deployment shop-checkout (новый манифест; образ с пином)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-checkout
+  namespace: demo
+  labels:
+    app: shop-checkout
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shop-checkout
+  template:
+    metadata:
+      labels:
+        app: shop-checkout
+    spec:
+      containers:
+        - name: podinfo
+          image: ghcr.io/stefanprodan/podinfo:6.9.3
+          ports:
+            - name: http
+              containerPort: 9898
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 1
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 1
+            periodSeconds: 10

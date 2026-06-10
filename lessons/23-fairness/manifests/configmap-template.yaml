@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: burner-{{.Iteration}}-{{.Replica}}
+  labels:
+    app: kube-burner-loadtest
+data:
+  key: "value-{{.Iteration}}"

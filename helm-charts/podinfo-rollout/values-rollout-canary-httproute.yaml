@@ -1,0 +1,116 @@
+# Пример конфигурации для Rollout с Canary стратегией и HTTPRoute
+# Использование: helm install podinfo-rollout . -f values-rollout-canary-httproute.yaml \
+#   --set httpRoutes[0].hostnames[0]=podinfo.example.com \
+#   --set httpRoutes[1].hostnames[0]=podinfo.example.com
+
+# Количество реплик
+replicaCount: 2
+
+# Уровень логирования
+logLevel: debug
+
+# Настройки UI
+ui:
+  color: "#34577c"
+  message: "Rollout with Canary and HTTPRoute"
+
+# Отключить fault injection
+faults:
+  delay: false
+  error: false
+  unhealthy: false
+  unready: false
+  testFail: false
+  testTimeout: false
+
+# Лимиты и запросы ресурсов
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 10m
+    memory: 32Mi
+
+# Конфигурация Service
+# Для Rollout сервисы создаются автоматически (stable и canary)
+service:
+  type: NodePort
+  httpPort: 9898
+  externalPort: 9898
+
+# Конфигурация Ingress (отключен)
+ingress:
+  enabled: false
+
+# Конфигурация Argo Rollouts с Canary strategy
+rollout:
+  strategy:
+    canary:
+      # Шаги развертывания canary
+      steps:
+        - setWeight: 20
+        - pause:
+            duration: 30
+        - setWeight: 40
+        - pause:
+            duration: 10
+        - setWeight: 60
+        - pause:
+            duration: 10
+        - setWeight: 80
+        - pause:
+            duration: 10
+        - setWeight: 100
+      # Имя сервиса для canary версии
+      canaryService: podinfo-canary
+      # Имя сервиса для stable версии
+      stableService: podinfo-stable
+      maxUnavailable: 1
+      maxSurge: 1
+
+# Конфигурация HTTPRoute для Gateway API
+httpRoutes:
+  # HTTPRoute для редиректа с HTTP на HTTPS
+  - name: podinfo-redirect
+    parentRefs:
+      - name: gwin-gateway
+        namespace: gwin-system
+        sectionName: http
+    hostnames:
+      - podinfo.example.com
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+        filters:
+          - type: RequestRedirect
+            requestRedirect:
+              scheme: https
+              statusCode: 301
+
+  # HTTPRoute для основного HTTPS трафика
+  - name: podinfo-https
+    parentRefs:
+      - name: gwin-gateway
+        namespace: gwin-system
+        sectionName: https
+    hostnames:
+      - podinfo.example.com
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+        # Backend references - распределение трафика между stable и canary
+        backendRefs:
+          - name: podinfo-stable
+            namespace: default
+            port: 9898
+            weight: 90
+          - name: podinfo-canary
+            namespace: default
+            port: 9898
+            weight: 10
+

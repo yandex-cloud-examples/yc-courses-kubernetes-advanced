@@ -1,0 +1,31 @@
+image:
+    repository: cr.yandex/yc-marketplace/k8s.gcr.io/dns/k8s-dns-node-cache1714741647564942266299136631087369810929585021518
+    tag: 1.23.0
+    pullPolicy: IfNotPresent
+imagePullSecrets: []
+config:
+    name: node-local-dns
+    dnsDomain: cluster.local
+    localDnsIp: 169.254.20.10
+    clusterIp: 10.96.128.2
+    clusterDns: __PILLAR__CLUSTER__DNS__
+    upstreamServers: __PILLAR__UPSTREAM__SERVERS__
+    port: !!float 53
+    prometheusPort: !!float 9253
+    cilium: false
+resources:
+    requests:
+        cpu: 30m
+        memory: 50Mi
+
+serviceMonitor:
+  # -- Ensure that servicemonitor is created, this will disable prometheus annotations
+  enabled: false
+  labels: {}
+  path: /metrics
+  honorLabels: false
+  # Fallback to the prometheus default unless specified
+  # interval: 10s
+
+  # Fallback to the prometheus default unless specified
+  # scrapeTimeout: 30s
