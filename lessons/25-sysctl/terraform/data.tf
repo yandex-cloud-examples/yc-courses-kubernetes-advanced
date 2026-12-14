@@ -14,8 +14,8 @@ data "yandex_vpc_subnet" "default_ru_central1_a" {
   name = "default-ru-central1-a"
 }
 
-data "yandex_vpc_subnet" "default_ru_central1_b" {
-  name = "default-ru-central1-b"
+data "yandex_vpc_subnet" "default_ru_central1_e" {
+  name = "default-ru-central1-e"
 }
 
 data "yandex_vpc_subnet" "default_ru_central1_d" {
@@ -36,6 +36,6 @@ data "yandex_cm_certificate" "le-certificate" {
 
 # Logging group - может использоваться для логирования ALB
 # если не потребуется - удалить
-data "yandex_logging_group" "default" {
-  name = "default"
-}
+# data "yandex_logging_group" "default" {
+#   name = "default"
+# }

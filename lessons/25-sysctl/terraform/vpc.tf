@@ -38,11 +38,11 @@ resource "yandex_vpc_subnet" "k8s_nodes_ru_central1_a" {
   route_table_id = yandex_vpc_route_table.gateway.id
 }
 
-resource "yandex_vpc_subnet" "k8s_nodes_ru_central1_b" {
-  name           = "k8s-${local.lesson_number}-nodes-ru-central1-b"
-  description    = "K8s nodes subnet for ALB and K8s in ru-central1-b"
+resource "yandex_vpc_subnet" "k8s_nodes_ru_central1_e" {
+  name           = "k8s-${local.lesson_number}-nodes-ru-central1-e"
+  description    = "K8s nodes subnet for ALB and K8s in ru-central1-e"
   network_id     = data.yandex_vpc_network.default.id
-  zone           = "ru-central1-b"
+  zone           = "ru-central1-e"
   v4_cidr_blocks = ["10.${local.lesson_number_int}.1.0/24"]
   route_table_id = yandex_vpc_route_table.gateway.id
 }
